@@ -1,102 +1,65 @@
 import React from 'react';
-import { Building, Users, Calendar, ShieldCheck, FileCheck, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { PageHero } from '../components/PageHero';
+import { Reveal } from '../components/Reveal';
+import { InteractiveScheduler } from '../components/InteractiveScheduler';
+
+const STEPS = [
+  { num: '01', title: 'Discover Your Hub', desc: 'Explore verified coworking hubs, filter by workspace type or capacity, and inspect real amenities and ₹ INR rates.' },
+  { num: '02', title: 'Pick From → To Slots (IST)', desc: 'Select exact start and end times aligned to room intervals. Day Pass options automatically block when partial bookings exist.' },
+  { num: '03', title: 'Automatic Quota Deduction', desc: 'Corporate free hours are applied first. Only extra overage hours are billed at your contracted rate and locked into a snapshot.' },
+  { num: '04', title: 'Atomic Lock & Check-In', desc: 'Every interval locks inside a database transaction to guarantee zero overlap, followed by instant alerts and easy front-desk check-in.' }
+];
 
 export const HowItWorksPage: React.FC = () => {
-  const steps = [
-    {
-      step: '01',
-      icon: Building,
-      title: 'Facility Setup & Room Calibration',
-      subtitle: 'For Coworking Admins',
-      desc: 'Define locations, customized weekly opening/closing hours, room capacities, hardware amenities, minimum durations, and mandatory cleaning buffer intervals.'
-    },
-    {
-      step: '02',
-      icon: Users,
-      title: 'Client Enterprise Provisioning',
-      subtitle: 'For Company Owners',
-      desc: 'Each company receives an individualized monthly free-hour allowance (e.g. 15 hrs) and a pre-agreed hourly rate for overage hours. Employees are invited with role-based permissions.'
-    },
-    {
-      step: '03',
-      icon: Calendar,
-      title: 'Real-Time Discovery & Reservation',
-      subtitle: 'For Team Members',
-      desc: 'Employees filter rooms by capacity and audio-visual equipment. The platform displays real-time available half-open intervals [startTime, endTime) across valid operating hours.'
-    },
-    {
-      step: '04',
-      icon: ShieldCheck,
-      title: 'Atomic Quota & Inventory Lock',
-      subtitle: 'Under the Hood',
-      desc: 'The backend transaction calculates remaining company quota, deducts free hours, estimates extra charges, and atomically reserves all required 15-min inventory units simultaneously.'
-    },
-    {
-      step: '05',
-      icon: FileCheck,
-      title: 'Billing Statements & Payment Logging',
-      subtitle: 'For Operations & Finance',
-      desc: 'At billing cycle close, overage bookings automatically generate itemized invoices. Operators record incoming wire, cash, or cheque payments with complete verification audit trails.'
-    }
-  ];
-
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-20">
-      <div className="text-center max-w-3xl mx-auto space-y-4">
-        <span className="text-xs uppercase tracking-wider font-semibold text-[#B6925A] dark:text-[#C5A880]">
-          End-to-End Workflow
-        </span>
-        <h1 className="text-4xl sm:text-5xl font-extrabold font-display text-slate-900 dark:text-white">
-          How the Platform Works
-        </h1>
-        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300">
-          From physical room definition to atomic inventory locks and automatic monthly allowance accounting.
-        </p>
-      </div>
+    <div className="pb-16">
+      <PageHero
+        titleTop="How It"
+        titleBottom="Works"
+        eyebrow="Conflict-Free Scheduling"
+        imageUrl="https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1600&q=80"
+        imageAlt="Modern conference suite"
+        subtitle="From discovering nearby hubs to atomic reservation locking and transparent INR statements — four calm steps with zero spreadsheets."
+      />
 
-      <div className="space-y-8 max-w-4xl mx-auto">
-        {steps.map((item, idx) => {
-          const Icon = item.icon;
-          return (
-            <div
-              key={idx}
-              className="glass-panel p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center gap-6 hover:border-[#C5A880]/50 transition-colors"
-            >
-              <div className="flex items-center space-x-4 shrink-0">
-                <span className="text-3xl font-extrabold font-display text-[#B6925A] dark:text-[#C5A880]">
-                  {item.step}
-                </span>
-                <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-[#B6925A] dark:text-[#C5A880] flex items-center justify-center">
-                  <Icon className="w-6 h-6" />
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {STEPS.map((step, idx) => (
+            <Reveal key={step.num} delay={idx * 80}>
+              <div className="rounded-[24px] bg-[#F3F9F6] dark:bg-[#0A1F16] border border-[#DCEAE3] dark:border-[#1B4030] p-7 h-full flex flex-col justify-between min-h-[240px] hw-card">
+                <div className="font-display text-4xl font-semibold text-[#008C4A] dark:text-[#34D399]">
+                  {step.num}
+                </div>
+                <div className="space-y-2 mt-6">
+                  <h3 className="font-display text-xl font-semibold text-[#091E15] dark:text-white">
+                    {step.title}
+                  </h3>
+                  <p className="text-xs sm:text-[13px] text-[#6B8579] dark:text-[#8FA89C] leading-relaxed">
+                    {step.desc}
+                  </p>
                 </div>
               </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
 
-              <div className="flex-1 space-y-1">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  {item.subtitle}
-                </span>
-                <h3 className="text-xl font-bold font-display text-slate-900 dark:text-white">
-                  {item.title}
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="text-center pt-8">
-        <Link
-          to="/for-owners"
-          className="inline-flex items-center space-x-2 px-8 py-3.5 rounded-2xl bg-[#141A29] dark:bg-[#C5A880] text-white dark:text-[#090D16] font-semibold text-base shadow-xl hover:opacity-95 transition-all"
-        >
-          <span>Explore Operator Features</span>
-          <ArrowRight className="w-4 h-4" />
-        </Link>
-      </div>
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <Reveal>
+          <InteractiveScheduler />
+        </Reveal>
+        <div className="mt-10 text-center">
+          <Link
+            to="/meeting-rooms"
+            className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#0A261B] hover:bg-[#008C4A] text-white text-xs font-semibold transition-colors"
+          >
+            <span>Browse Live Spaces</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      </section>
     </div>
   );
 };

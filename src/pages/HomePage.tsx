@@ -1,409 +1,619 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { InteractiveScheduler } from '../components/InteractiveScheduler.js';
-import { ParticleCanvas } from '../components/ParticleCanvas.js';
-import { BookingInquiryModal } from '../components/BookingInquiryModal.js';
-import { getPublishedBlogs, BlogPostItem, getMediaUrl } from '../services/api.js';
 import {
-  ShieldCheck,
-  Layers,
+  ArrowLeft,
   ArrowRight,
-  CheckCircle,
-  Building,
-  TrendingUp,
-  Clock,
   Users,
-  Code2,
-  Calendar,
-  Lock,
-  DoorOpen,
-  Award
+  Leaf,
+  Lightbulb,
+  Maximize2,
+  Plus
 } from 'lucide-react';
+import {
+  BlogPostItem,
+  formatINR,
+  getMediaUrl,
+  getPublicLocations,
+  getPublicRooms,
+  getPublicWorkspaceTypes,
+  getPublishedBlogs,
+  PublicLocation,
+  PublicRoom,
+  PublicWorkspaceType
+} from '../services/api';
+import { Reveal } from '../components/Reveal';
+import { BookingInquiryModal } from '../components/BookingInquiryModal';
+import { InteractiveScheduler } from '../components/InteractiveScheduler';
+
+interface HeroSlide {
+  id: string;
+  headlineTop: string;
+  headlineBottom: string;
+  description: string;
+  imageUrl: string;
+  ctaLabel: string;
+  room?: PublicRoom;
+}
+
+const DEFAULT_HERO_IMAGES = [
+  'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1800&q=85'
+];
+
+const SPACE_CATEGORIES = [
+  {
+    code: 'PRIVATE_OFFICE',
+    firstWord: 'Private',
+    secondWord: 'Offices',
+    subtitle: 'Secluded, secure, and fully furnished team suites.',
+    image: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80'
+  },
+  {
+    code: 'FLEX_DESK',
+    firstWord: 'Open',
+    secondWord: 'Desks',
+    subtitle: 'Flexible stations crafted for focused solo work.',
+    image: 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=900&q=80'
+  },
+  {
+    code: 'MEETING_ROOM',
+    firstWord: 'Meeting',
+    secondWord: 'Rooms',
+    subtitle: 'Equipped with displays, video bars, and acoustic glass.',
+    image: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=900&q=80'
+  },
+  {
+    code: 'DAY_PASS',
+    firstWord: 'Day',
+    secondWord: 'Pass',
+    subtitle: 'Instant workspace access with lounge & coffee perks.',
+    image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80'
+  }
+];
+
+const VALUES_DATA = [
+  {
+    icon: Users,
+    titleTop: 'Community',
+    titleBottom: 'Building',
+    description: 'Building a space where every team feels welcome, supported, and connected.'
+  },
+  {
+    icon: Leaf,
+    titleTop: 'Sustainable',
+    titleBottom: 'Actions',
+    description: 'Thoughtful operations designed around daylight, efficiency, and mindful energy use.'
+  },
+  {
+    icon: Lightbulb,
+    titleTop: 'Incubating',
+    titleBottom: 'Innovations',
+    description: 'Encouraging new ideas, cross-team collaboration, and measurable business growth.'
+  },
+  {
+    icon: Maximize2,
+    titleTop: 'Room for',
+    titleBottom: 'Flexibility',
+    description: 'Scale seamlessly from day passes and hot desks to full executive floors.'
+  }
+];
+
+const PRICING_PLANS = [
+  {
+    badge: 'Basic',
+    price: '₹4,999',
+    note: 'Charged per month',
+    sub: '50 hrs annual room quota',
+    featured: false,
+    features: [
+      'Open flex desk access',
+      'Complimentary coffee & WiFi',
+      'Real-time IST slot booking'
+    ]
+  },
+  {
+    badge: 'Premium',
+    price: '₹14,999',
+    note: 'Charged per month',
+    sub: 'Free trial available',
+    featured: true,
+    features: [
+      'Dedicated desk & private suite',
+      'Meeting room allowance pool',
+      'Priority hub & staff support'
+    ]
+  },
+  {
+    badge: 'Enterprise',
+    price: '₹29,999',
+    note: 'Charged per month',
+    sub: 'Multi-hub corporate plan',
+    featured: false,
+    features: [
+      'Private cabins across hubs',
+      'GST invoicing & team roles',
+      'Automated overage ledger'
+    ]
+  }
+];
+
+const AVATARS = [
+  'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80',
+  'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=120&q=80',
+  'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=120&q=80'
+];
 
 export const HomePage: React.FC = () => {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [activeValueIdx, setActiveValueIdx] = useState(1);
+  const [locations, setLocations] = useState<PublicLocation[]>([]);
+  const [rooms, setRooms] = useState<PublicRoom[]>([]);
+  const [workspaceTypes, setWorkspaceTypes] = useState<PublicWorkspaceType[]>([]);
   const [blogs, setBlogs] = useState<BlogPostItem[]>([]);
-  const [isInquiryModalOpen, setIsInquiryModalOpen] = useState(false);
-  const [selectedSpaceName, setSelectedSpaceName] = useState<string | undefined>(undefined);
-  const portalUrl = import.meta.env.VITE_PORTAL_URL || 'http://localhost:5174';
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [selectedRoom, setSelectedRoom] = useState<PublicRoom | null>(null);
 
   useEffect(() => {
-    getPublishedBlogs({}).then((data) => setBlogs(data.slice(0, 4)));
+    Promise.all([
+      getPublicLocations(),
+      getPublicRooms({ limit: 12 }),
+      getPublicWorkspaceTypes(),
+      getPublishedBlogs()
+    ]).then(([locs, rms, types, blgs]) => {
+      setLocations(locs);
+      setRooms(rms);
+      setWorkspaceTypes(types);
+      setBlogs(blgs.slice(0, 3));
+    });
   }, []);
 
-  const handleOpenInquiry = (spaceTitle?: string) => {
-    setSelectedSpaceName(spaceTitle);
-    setIsInquiryModalOpen(true);
+  const slides: HeroSlide[] = [
+    {
+      id: 'slide-1',
+      headlineTop: 'Work Better,',
+      headlineBottom: 'Together',
+      description: 'An inspiring coworking network built for startups, enterprises, and agile teams to achieve greatness.',
+      imageUrl: rooms[0]?.photos?.[0] ? getMediaUrl(rooms[0].photos[0]) : DEFAULT_HERO_IMAGES[0],
+      ctaLabel: 'Book Now',
+      room: rooms[0]
+    },
+    {
+      id: 'slide-2',
+      headlineTop: 'Meet Smarter,',
+      headlineBottom: 'Zero Overlap',
+      description: 'Atomic slot locks, corporate free-hour quotas, and live IST availability across every hub.',
+      imageUrl: rooms[1]?.photos?.[0] ? getMediaUrl(rooms[1].photos[0]) : DEFAULT_HERO_IMAGES[1],
+      ctaLabel: 'Book a Room',
+      room: rooms[1]
+    },
+    {
+      id: 'slide-3',
+      headlineTop: 'Scale Faster,',
+      headlineBottom: 'Every Hub',
+      description: 'Seamless operator control, transparent ₹ INR billing, and modern workspaces across Hyderabad.',
+      imageUrl: rooms[2]?.photos?.[0] ? getMediaUrl(rooms[2].photos[0]) : DEFAULT_HERO_IMAGES[2],
+      ctaLabel: 'Reserve Today',
+      room: rooms[2]
+    }
+  ];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % slides.length);
+    }, 6500);
+    return () => clearInterval(timer);
+  }, [slides.length]);
+
+  const currentSlide = slides[activeSlide];
+  const featuredHub = locations[activeSlide % Math.max(1, locations.length)] || null;
+  const featuredHubImage = featuredHub?.images?.[0]
+    ? getMediaUrl(featuredHub.images[0])
+    : 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80';
+
+  const trustNames =
+    locations.length > 0
+      ? locations.map((l) => l.name)
+      : ['Madhapur Hub', 'Hitec City', 'Gachibowli', 'Financial District', 'Kondapur', 'Jubilee Hills'];
+
+  const handleOpenBooking = (room?: PublicRoom | null) => {
+    setSelectedRoom(room || null);
+    setBookingOpen(true);
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      {/* Interactive Constellation Particle Canvas */}
-      <ParticleCanvas />
+    <div className="bg-white dark:bg-[#06140E] transition-colors duration-300">
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8">
+        <div className="relative rounded-[28px] overflow-hidden min-h-[500px] sm:min-h-[580px] lg:min-h-[620px] bg-[#0A3826]">
+          {slides.map((slide, idx) => (
+            <img
+              key={slide.id}
+              src={slide.imageUrl}
+              alt={slide.headlineTop}
+              className={`absolute inset-0 w-full h-full object-cover transition-all duration-[1100ms] hw-ease ${
+                idx === activeSlide
+                  ? 'opacity-100 scale-105'
+                  : 'opacity-0 scale-100 pointer-events-none'
+              }`}
+            />
+          ))}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#061F15]/80 via-[#061F15]/25 to-[#061F15]/20" />
 
-      {/* Hero Section */}
-      <section className="relative pt-12 sm:pt-20 pb-16 overflow-hidden">
-        {/* Ambient Glow Orbs */}
-        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-brand-500/10 dark:bg-brand-500/15 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute top-20 right-10 w-[400px] h-[300px] bg-gold-500/10 rounded-full blur-[100px] pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center max-w-4xl mx-auto space-y-6">
-            {/* Pill Badge */}
-            <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold tracking-wider uppercase backdrop-blur-md">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#00A859]" />
-              <span>SPACE FOR TOGETHERNESS • HYDERABAD HUBS</span>
-            </div>
-
-            {/* Main Headline */}
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black font-display tracking-tight text-slate-900 dark:text-white leading-[1.08]">
-              Cowork, Connect & Grow with{' '}
-              <span className="bg-gradient-to-r from-emerald-600 via-[#00A859] to-teal-400 bg-clip-text text-transparent">
-                HavenlyWork
-              </span>
-            </h1>
-
-            {/* Subheading */}
-            <p className="text-base sm:text-xl text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
-              Premium coworking spaces, executive meeting rooms, and private offices across Madhapur, Hitec City, and Gachibowli with atomic conflict-free reservations.
-            </p>
-
-            {/* Call to Actions */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-3">
-              <a
-                href={`${portalUrl}/admin/login`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 via-brand-500 to-gold-500 text-white font-bold text-sm shadow-xl shadow-brand-500/25 hover:opacity-95 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center space-x-2"
-              >
-                <span>Launch Hub Control Center</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
-
-              <button
-                onClick={() => handleOpenInquiry()}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-2xl glass-panel border border-slate-300/80 dark:border-slate-800 text-slate-800 dark:text-slate-100 font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:scale-[1.02] transition-all flex items-center justify-center space-x-2"
-              >
-                <Calendar className="w-4 h-4 text-brand-500" />
-                <span>Schedule Campus Walkthrough</span>
-              </button>
-            </div>
-          </div>
-
-          {/* 3D Perspective Embedded Simulator Card */}
-          <div className="mt-16 max-w-5xl mx-auto perspective-1000">
-            <div className="card-3d-hover">
-              <InteractiveScheduler />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Executive Meeting Spaces Showcase */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-brand-600 dark:text-gold-400">
-              Campus Inventory
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white mt-1">
-              Engineered for Critical Discussions
-            </h2>
-            <p className="text-sm text-slate-500 mt-2 max-w-xl">
-              Equipped with studio-grade acoustic dampening, beamforming spatial video bars, and ultra-fast Wi-Fi 6E.
-            </p>
-          </div>
-
-          <Link
-            to="/meeting-rooms"
-            className="mt-4 md:mt-0 font-bold text-xs text-brand-600 dark:text-gold-400 hover:underline flex items-center space-x-1.5 self-start md:self-auto"
-          >
-            <span>Explore All 5 Executive Spaces</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        {/* 3-Card 3D Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Card 1 */}
-          <div className="glass-panel rounded-3xl overflow-hidden card-3d-hover border border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between group">
-            <div>
-              <div className="relative h-56 overflow-hidden">
-                <img
-                  src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80"
-                  alt="Apex Executive Boardroom"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute top-3 right-3 px-3 py-1 rounded-full text-[10px] font-bold bg-[#050814]/80 text-gold-400 backdrop-blur-md border border-gold-500/30">
-                  16 Seats • Dual 4K HDR
-                </div>
-              </div>
-              <div className="p-6">
-                <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-gold-400 transition-colors">
-                  Apex Executive Boardroom
-                </h3>
-                <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                  Premier boardroom equipped with Cisco Room Kit Pro, Polycom acoustic array, and custom walnut conference table.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  <span className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    Dual 85" 4K Displays
-                  </span>
-                  <span className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    STC 50 Acoustic Paneling
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div className="p-6 pt-0 border-t border-slate-100 dark:border-slate-800/60 mt-4 flex items-center justify-between">
-              <div>
-                <span className="text-[10px] text-slate-400 block">Rate</span>
-                <span className="text-sm font-bold text-slate-900 dark:text-white">₹1,800 / hour</span>
-              </div>
-              <button
-                onClick={() => handleOpenInquiry('Apex Executive Boardroom')}
-                className="px-4 py-2 rounded-xl bg-brand-500/10 dark:bg-gold-500/15 text-brand-600 dark:text-gold-400 text-xs font-bold hover:bg-brand-500 hover:text-white dark:hover:bg-gold-500 dark:hover:text-black transition-all"
-              >
-                Inquire
-              </button>
-            </div>
-          </div>
-
-          {/* Card 2 */}
-          <div className="glass-panel rounded-3xl overflow-hidden card-3d-hover border border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between group">
-            <div>
-              <div className="relative h-56 overflow-hidden">
-                <img
-                  src="https://images.unsplash.com/photo-1517502884422-41eaead166d4?auto=format&fit=crop&w=800&q=80"
-                  alt="Horizon Strategy Suite"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute top-3 right-3 px-3 py-1 rounded-full text-[10px] font-bold bg-[#050814]/80 text-brand-400 backdrop-blur-md border border-brand-500/30">
-                  10 Seats • Neat Bar Touch
-                </div>
-              </div>
-              <div className="p-6">
-                <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-gold-400 transition-colors">
-                  Horizon Strategy Suite
-                </h3>
-                <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                  Tailored for hybrid team alignment, QBR leadership presentations, and high-velocity product sprint planning.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  <span className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    Interactive Touch Display
-                  </span>
-                  <span className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    Acoustic Damping
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div className="p-6 pt-0 border-t border-slate-100 dark:border-slate-800/60 mt-4 flex items-center justify-between">
-              <div>
-                <span className="text-[10px] text-slate-400 block">Rate</span>
-                <span className="text-sm font-bold text-slate-900 dark:text-white">₹1,200 / hour</span>
-              </div>
-              <button
-                onClick={() => handleOpenInquiry('Horizon Strategy Suite')}
-                className="px-4 py-2 rounded-xl bg-brand-500/10 dark:bg-gold-500/15 text-brand-600 dark:text-gold-400 text-xs font-bold hover:bg-brand-500 hover:text-white dark:hover:bg-gold-500 dark:hover:text-black transition-all"
-              >
-                Inquire
-              </button>
-            </div>
-          </div>
-
-          {/* Card 3 */}
-          <div className="glass-panel rounded-3xl overflow-hidden card-3d-hover border border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between group">
-            <div>
-              <div className="relative h-56 overflow-hidden">
-                <img
-                  src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=800&q=80"
-                  alt="Acoustic Pod Suite"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute top-3 right-3 px-3 py-1 rounded-full text-[10px] font-bold bg-[#050814]/80 text-emerald-400 backdrop-blur-md border border-emerald-500/30">
-                  4 Seats • Soundproof STC 45
-                </div>
-              </div>
-              <div className="p-6">
-                <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-gold-400 transition-colors">
-                  Focus Acoustic Pod Suite
-                </h3>
-                <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                  Confidential negotiation pod and studio-grade podcast recording booth with silent air exchange.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  <span className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    STC 45 Sound Isolation
-                  </span>
-                  <span className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    Studio Mic Array
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div className="p-6 pt-0 border-t border-slate-100 dark:border-slate-800/60 mt-4 flex items-center justify-between">
-              <div>
-                <span className="text-[10px] text-slate-400 block">Rate</span>
-                <span className="text-sm font-bold text-slate-900 dark:text-white">₹600 / hour</span>
-              </div>
-              <button
-                onClick={() => handleOpenInquiry('Focus Acoustic Pod Suite')}
-                className="px-4 py-2 rounded-xl bg-brand-500/10 dark:bg-gold-500/15 text-brand-600 dark:text-gold-400 text-xs font-bold hover:bg-brand-500 hover:text-white dark:hover:bg-gold-500 dark:hover:text-black transition-all"
-              >
-                Inquire
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Core Architectural Pillars */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10">
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <span className="text-xs uppercase tracking-widest font-bold text-brand-600 dark:text-gold-400">
-            Engineering Excellence
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white mt-1">
-            Built for High-Stakes Operations
-          </h2>
-          <p className="text-sm text-slate-500 mt-2">
-            Why leading coworking operators standardise their campus technology on HavenlyWork.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="glass-panel p-8 rounded-3xl card-3d-hover border border-slate-200/80 dark:border-slate-800/80 space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-            <h3 className="text-xl font-bold font-display text-slate-900 dark:text-white">
-              Zero Double Bookings
-            </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Enforced at the MongoDB engine layer via atomic compound indexes <code className="text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-mono text-brand-500">{`{ roomId: 1, slotTime: 1 }`}</code>.
-              Simultaneous concurrent reservation collisions are mathematically impossible.
-            </p>
-          </div>
-
-          <div className="glass-panel p-8 rounded-3xl card-3d-hover border border-slate-200/80 dark:border-slate-800/80 space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-gold-500/10 text-gold-600 dark:text-gold-400 flex items-center justify-center">
-              <Layers className="w-6 h-6" />
-            </div>
-            <h3 className="text-xl font-bold font-display text-slate-900 dark:text-white">
-              Free Monthly Allowances
-            </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Each enterprise member receives dedicated monthly hours with a double-entry ledger tracking
-              holds, releases, and deductions. Overage fees apply automatically past quota.
-            </p>
-          </div>
-
-          <div className="glass-panel p-8 rounded-3xl card-3d-hover border border-slate-200/80 dark:border-slate-800/80 space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <Clock className="w-6 h-6" />
-            </div>
-            <h3 className="text-xl font-bold font-display text-slate-900 dark:text-white">
-              Automated Buffer Intervals
-            </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Configurable 10 to 15-minute preparation buffers are automatically inserted after every booking,
-              giving facilities staff time to reset rooms and sanitise equipment.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Interactive Swagger Docs Banner */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
-        <div className="glass-panel glow-border p-8 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
-          <div className="space-y-2 text-center md:text-left">
-            <div className="inline-flex items-center space-x-2 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-              <Code2 className="w-4 h-4" />
-              <span>Interactive OpenAPI 3.0 Documentation</span>
-            </div>
-            <h3 className="text-2xl font-bold font-display text-slate-900 dark:text-white">
-              Developer-First Headless Architecture
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xl">
-              Inspect all endpoints, schemas, authentication contracts, and query parameters live in your browser.
-            </p>
-          </div>
-          <a
-            href="http://localhost:6050/docs"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-6 py-3 rounded-2xl bg-[#0B1120] dark:bg-emerald-500 text-white dark:text-black font-bold text-xs hover:opacity-95 transition-all flex items-center space-x-2 shrink-0"
-          >
-            <span>Open Swagger UI</span>
-            <ArrowRight className="w-4 h-4" />
-          </a>
-        </div>
-      </section>
-
-      {/* Architecture & Engineering Insights Blog */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12">
-          <div>
-            <span className="text-xs uppercase tracking-widest font-bold text-brand-600 dark:text-gold-400">
-              Engineering & Insights
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white mt-1">
-              From Our Architectural Labs
-            </h2>
-          </div>
-          <Link
-            to="/blog"
-            className="mt-4 sm:mt-0 font-bold text-xs text-brand-600 dark:text-gold-400 hover:underline flex items-center space-x-1.5"
-          >
-            <span>View All Publications</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {blogs.map((b) => (
-            <Link
-              key={b.slug}
-              to={`/blog/${b.slug}`}
-              className="glass-panel rounded-3xl overflow-hidden card-3d-hover border border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between group"
+          <div className="absolute top-6 left-6 flex items-center gap-3 z-20">
+            <button
+              onClick={() => setActiveSlide((prev) => (prev - 1 + slides.length) % slides.length)}
+              aria-label="Previous slide"
+              className="w-10 h-10 rounded-full border border-white/40 bg-[#061F15]/25 backdrop-blur-sm text-white flex items-center justify-center hover:bg-white hover:text-[#091E15] transition-all duration-300"
             >
-              <div>
-                <div className="h-40 overflow-hidden relative">
-                  <img
-                    src={getMediaUrl(b.coverImageUrl) || 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80'}
-                    alt={b.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#050814]/80 text-brand-300 backdrop-blur-md">
-                    {b.categories?.[0] || 'Insights'}
-                  </div>
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setActiveSlide((prev) => (prev + 1) % slides.length)}
+              aria-label="Next slide"
+              className="w-10 h-10 rounded-full border border-white/40 bg-[#061F15]/25 backdrop-blur-sm text-white flex items-center justify-center hover:bg-white hover:text-[#091E15] transition-all duration-300"
+            >
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="absolute top-7 right-7 hidden sm:flex items-center gap-1.5 z-20">
+            {slides.map((s, idx) => (
+              <button
+                key={s.id}
+                onClick={() => setActiveSlide(idx)}
+                aria-label={`Slide ${idx + 1}`}
+                className={`h-1.5 rounded-full transition-all duration-500 ${
+                  idx === activeSlide ? 'w-8 bg-[#34D399]' : 'w-2 bg-white/45 hover:bg-white/75'
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="relative z-10 h-full min-h-[500px] sm:min-h-[580px] lg:min-h-[620px] flex flex-col justify-end p-6 sm:p-10 lg:p-12">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 lg:pr-[340px]">
+              <div className="space-y-6 max-w-2xl">
+                <h1
+                  key={currentSlide.id}
+                  className="font-display text-4xl sm:text-6xl lg:text-[68px] font-semibold tracking-[-0.03em] leading-[1.03] text-white hw-page-enter"
+                >
+                  <span className="block">{currentSlide.headlineTop}</span>
+                  <span className="mt-2 flex flex-wrap items-center gap-3 sm:gap-4">
+                    <span className="inline-flex items-center -space-x-2.5 bg-white/20 backdrop-blur-md border border-white/30 rounded-full p-1.5 pr-2">
+                      {AVATARS.map((url, idx) => (
+                        <img
+                          key={idx}
+                          src={url}
+                          alt="Member"
+                          className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border-2 border-white"
+                        />
+                      ))}
+                      <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#00A859] border-2 border-white text-white flex items-center justify-center">
+                        <Plus className="w-4 h-4" />
+                      </span>
+                    </span>
+                    <span>{currentSlide.headlineBottom}</span>
+                  </span>
+                </h1>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    onClick={() => handleOpenBooking(currentSlide.room)}
+                    className="px-7 py-3 rounded-full bg-white text-[#091E15] hover:bg-[#00A859] hover:text-white text-xs sm:text-sm font-semibold transition-all duration-300"
+                  >
+                    {currentSlide.ctaLabel}
+                  </button>
+                  <Link
+                    to="/about"
+                    className="px-7 py-3 rounded-full border border-white/60 text-white hover:bg-white/15 text-xs sm:text-sm font-medium backdrop-blur-sm transition-all duration-300"
+                  >
+                    Read More
+                  </Link>
                 </div>
-                <div className="p-5">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-gold-400 transition-colors line-clamp-2">
-                    {b.title}
-                  </h3>
-                  <p className="text-[11px] text-slate-500 mt-2 line-clamp-2">
-                    {b.excerpt}
+              </div>
+
+              <p className="text-xs sm:text-sm text-white/90 max-w-xs leading-relaxed">
+                {currentSlide.description}
+              </p>
+            </div>
+          </div>
+
+          <Link
+            to={featuredHub ? `/meeting-rooms?locationId=${featuredHub._id}` : '/meeting-rooms'}
+            className="hidden lg:block absolute bottom-0 right-0 w-[310px] bg-white dark:bg-[#06140E] rounded-tl-[28px] p-5 pb-3 pr-3 z-20 group transition-colors duration-300"
+          >
+            <div className="absolute -top-5 right-5 w-11 h-11 rounded-full bg-[#008C4A] group-hover:bg-[#0A261B] dark:group-hover:bg-[#34D399] text-white dark:group-hover:text-[#06140E] flex items-center justify-center shadow-lg transition-all duration-300 group-hover:scale-110">
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            </div>
+            <p className="text-[11px] leading-relaxed text-[#3E594D] dark:text-[#BDD4C8] mb-3 pr-8">
+              {featuredHub
+                ? `${featuredHub.totalWorkspaces || 0} spaces live from ${formatINR(featuredHub.minHourlyRate || 150)}/hr.`
+                : 'Explore verified hubs and meeting suites across Hyderabad.'}
+            </p>
+            <div className="relative rounded-2xl overflow-hidden h-[112px] bg-[#E8F4EE] dark:bg-[#0E2A1E]">
+              <img
+                src={featuredHubImage}
+                alt={featuredHub?.name || 'Featured location'}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#061F15]/45 to-transparent" />
+              <div className="absolute bottom-0 left-0 bg-white dark:bg-[#06140E] rounded-tr-2xl px-3.5 py-2 transition-colors duration-300">
+                <div className="font-display text-sm font-semibold leading-tight text-[#091E15] dark:text-white max-w-[160px] truncate">
+                  {featuredHub ? featuredHub.name : 'New Location'}
+                </div>
+              </div>
+            </div>
+          </Link>
+        </div>
+      </section>
+
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-6 overflow-hidden">
+        <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+          <div className="hw-marquee-track items-center gap-14 py-2">
+            {[...trustNames, ...trustNames].map((label, idx) => (
+              <span
+                key={`${label}-${idx}`}
+                className="font-display text-sm sm:text-base font-bold tracking-tight text-[#0A3826]/70 dark:text-[#8FA89C] whitespace-nowrap"
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Reveal className="rounded-[28px] bg-[#F3F9F6] dark:bg-[#0A1F16] border border-[#DCEAE3] dark:border-[#1B4030] p-7 sm:p-10 lg:p-12">
+          <div className="flex items-end justify-between gap-4 mb-8">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#091E15] dark:text-[#ECFDF5]">
+              Our Values
+            </h2>
+            <Link
+              to="/features"
+              className="text-xs sm:text-sm font-medium text-[#3E594D] dark:text-[#8FA89C] hover:text-[#008C4A] dark:hover:text-[#34D399] inline-flex items-center gap-1.5 transition-colors"
+            >
+              <span>See More</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {VALUES_DATA.map((item, idx) => {
+              const Icon = item.icon;
+              const isHighlighted = idx === activeValueIdx;
+              return (
+                <div
+                  key={item.titleTop}
+                  onMouseEnter={() => setActiveValueIdx(idx)}
+                  onFocus={() => setActiveValueIdx(idx)}
+                  tabIndex={0}
+                  className={`rounded-2xl p-6 sm:p-7 border transition-all duration-500 hw-ease cursor-default flex flex-col justify-between min-h-[210px] ${
+                    isHighlighted
+                      ? 'bg-[#008C4A] border-[#008C4A] text-white shadow-lg shadow-[#008C4A]/15 -translate-y-1'
+                      : 'bg-white dark:bg-[#0E2A1E] border-[#DCEAE3] dark:border-[#1B4030] text-[#091E15] dark:text-[#ECFDF5]'
+                  }`}
+                >
+                  <div className="space-y-4">
+                    <div
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors duration-300 ${
+                        isHighlighted
+                          ? 'bg-white/20 text-white'
+                          : 'bg-[#ECFDF5] dark:bg-[#133827] text-[#008C4A] dark:text-[#34D399]'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <h3 className="font-display text-xl sm:text-[22px] font-semibold leading-snug tracking-[-0.015em]">
+                      <span className="block">{item.titleTop}</span>
+                      <span className="block">{item.titleBottom}</span>
+                    </h3>
+                  </div>
+                  <p
+                    className={`mt-5 text-xs sm:text-[13px] leading-relaxed transition-colors duration-300 ${
+                      isHighlighted ? 'text-white/90' : 'text-[#6B8579] dark:text-[#8FA89C]'
+                    }`}
+                  >
+                    {item.description}
                   </p>
                 </div>
-              </div>
-              <div className="p-5 pt-0 text-[10px] text-slate-400 flex justify-between items-center border-t border-slate-100 dark:border-slate-800/60 mt-2">
-                <span>{b.readTimeMinutes || 5} min read</span>
-                <span className="font-semibold text-brand-600 dark:text-gold-400 flex items-center">
-                  Read article →
-                </span>
-              </div>
-            </Link>
+              );
+            })}
+          </div>
+        </Reveal>
+      </section>
+
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+        <Reveal className="text-center mb-10 sm:mb-12">
+          <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#091E15] dark:text-[#ECFDF5]">
+            Explore Spaces
+          </h2>
+          <p className="mt-3 text-sm text-[#6B8579] dark:text-[#8FA89C]">
+            {workspaceTypes.length > 0
+              ? `${workspaceTypes.length} live workspace categories ready across ${locations.length || 'our'} hubs.`
+              : 'Curated rooms, desks, and suites engineered for focus.'}
+          </p>
+        </Reveal>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {SPACE_CATEGORIES.map((space, idx) => (
+            <Reveal key={space.code} delay={idx * 80} variant="scale">
+              <Link
+                to={`/meeting-rooms?workspaceType=${space.code}`}
+                className="group block"
+              >
+                <div className="relative rounded-[24px] overflow-hidden aspect-[4/5] bg-[#E8F4EE] dark:bg-[#0E2A1E] hw-img-zoom">
+                  <img
+                    src={space.image}
+                    alt={`${space.firstWord} ${space.secondWord}`}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#061F15]/40 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
+
+                  <div className="absolute top-0 right-0 bg-white dark:bg-[#06140E] rounded-bl-[26px] pb-2 pl-2 pt-0 pr-0 transition-colors duration-300">
+                    <div className="w-10 h-10 rounded-full bg-[#0A261B] group-hover:bg-[#00A859] dark:bg-[#00A859] dark:group-hover:bg-[#34D399] text-white dark:text-[#06140E] flex items-center justify-center transition-all duration-300 group-hover:scale-105">
+                      <ArrowRight className="w-4 h-4 -rotate-45 group-hover:rotate-0 transition-transform duration-300" />
+                    </div>
+                  </div>
+
+                  <div className="hw-bubble-pill absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div className="w-24 h-24 rounded-full bg-[#0A261B]/80 backdrop-blur-md border border-white/25 text-white flex flex-col items-center justify-center text-center text-[11px] font-semibold leading-tight px-2">
+                      <span>View</span>
+                      <span>Available</span>
+                      <span>Dates</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4">
+                  <h3 className="font-display text-xl font-semibold tracking-[-0.015em] text-[#091E15] dark:text-[#ECFDF5] group-hover:text-[#008C4A] dark:group-hover:text-[#34D399] transition-colors">
+                    <span>{space.firstWord} </span>
+                    <span className="font-normal text-[#6B8579] dark:text-[#8FA89C]">
+                      {space.secondWord}
+                    </span>
+                  </h3>
+                  <p className="mt-1 text-xs text-[#6B8579] dark:text-[#8FA89C] leading-relaxed">
+                    {space.subtitle}
+                  </p>
+                </div>
+              </Link>
+            </Reveal>
           ))}
         </div>
       </section>
 
-      {/* Inquiry Modal */}
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Reveal>
+          <InteractiveScheduler />
+        </Reveal>
+      </section>
+
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+        <Reveal className="text-center mb-12">
+          <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#091E15] dark:text-[#ECFDF5]">
+            Pricing Plan
+          </h2>
+          <p className="mt-3 text-sm text-[#6B8579] dark:text-[#8FA89C]">
+            Transparent rupee plans built for individuals, growing startups, and multi-hub enterprises.
+          </p>
+        </Reveal>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          {PRICING_PLANS.map((plan, idx) => (
+            <Reveal key={plan.badge} delay={idx * 90} variant="scale">
+              <div
+                className={`relative rounded-[26px] pt-14 pb-8 px-7 sm:px-8 border hw-card h-full flex flex-col justify-between ${
+                  plan.featured
+                    ? 'bg-[#E8F4EE] dark:bg-[#0E2A1E] border-[#00A859]/40'
+                    : 'bg-[#F3F9F6] dark:bg-[#0A1F16] border-[#DCEAE3] dark:border-[#1B4030]'
+                }`}
+              >
+                <div className="absolute -top-px left-1/2 -translate-x-1/2 bg-white dark:bg-[#06140E] rounded-b-[20px] px-4 pb-2.5 pt-0 transition-colors duration-300">
+                  <span
+                    className={`inline-block px-7 py-2 rounded-full text-sm font-semibold ${
+                      plan.featured
+                        ? 'bg-[#008C4A] text-white'
+                        : 'bg-[#0A261B] dark:bg-[#1B4030] text-white'
+                    }`}
+                  >
+                    {plan.badge}
+                  </span>
+                </div>
+
+                <ul className="space-y-3.5 text-center text-sm text-[#091E15] dark:text-[#E8F4EE] my-6">
+                  {plan.features.map((feat) => (
+                    <li key={feat}>{feat}</li>
+                  ))}
+                </ul>
+
+                <div className="pt-6 border-t border-[#DCEAE3] dark:border-[#1B4030] flex items-end justify-between gap-4">
+                  <div className="text-[11px] leading-relaxed text-[#6B8579] dark:text-[#8FA89C]">
+                    <div>{plan.note}</div>
+                    <div>{plan.sub}</div>
+                  </div>
+                  <div
+                    className={`font-display text-3xl sm:text-4xl font-semibold tracking-tight ${
+                      plan.featured
+                        ? 'text-[#008C4A] dark:text-[#34D399]'
+                        : 'text-[#091E15] dark:text-white'
+                    }`}
+                  >
+                    {plan.price}
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        <div className="mt-10 text-center">
+          <Link
+            to="/pricing"
+            className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#0A261B] hover:bg-[#008C4A] dark:bg-[#00A859] dark:hover:bg-[#34D399] text-white dark:text-[#06140E] text-xs font-semibold transition-all duration-300"
+          >
+            <span>Compare All Plans</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      </section>
+
+      {blogs.length > 0 && (
+        <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <Reveal className="flex items-end justify-between gap-4 mb-8">
+            <div>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#008C4A] dark:text-[#34D399]">
+                Journal
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#091E15] dark:text-white mt-1">
+                Latest Insights
+              </h2>
+            </div>
+            <Link
+              to="/blog"
+              className="text-xs sm:text-sm font-medium text-[#3E594D] dark:text-[#8FA89C] hover:text-[#008C4A] inline-flex items-center gap-1.5"
+            >
+              <span>All Articles</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </Reveal>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {blogs.map((post, idx) => (
+              <Reveal key={post._id} delay={idx * 80}>
+                <Link
+                  to={`/blog/${post.slug}`}
+                  className="group block rounded-[24px] overflow-hidden border border-[#DCEAE3] dark:border-[#1B4030] bg-[#F3F9F6] dark:bg-[#0A1F16] hw-card h-full"
+                >
+                  <div className="aspect-[16/10] overflow-hidden bg-[#E8F4EE] dark:bg-[#0E2A1E] hw-img-zoom">
+                    {post.coverImageUrl && (
+                      <img
+                        src={getMediaUrl(post.coverImageUrl)}
+                        alt={post.title}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+                  </div>
+                  <div className="p-6 space-y-2.5">
+                    <div className="text-[11px] font-semibold text-[#008C4A] dark:text-[#34D399]">
+                      {post.readTimeMinutes || 4} min read
+                    </div>
+                    <h3 className="font-display text-lg font-semibold text-[#091E15] dark:text-white group-hover:text-[#008C4A] transition-colors line-clamp-2">
+                      {post.title}
+                    </h3>
+                    <p className="text-xs text-[#6B8579] dark:text-[#8FA89C] line-clamp-2 leading-relaxed">
+                      {post.excerpt}
+                    </p>
+                  </div>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
       <BookingInquiryModal
-        isOpen={isInquiryModalOpen}
-        onClose={() => setIsInquiryModalOpen(false)}
-        spaceName={selectedSpaceName}
+        isOpen={bookingOpen}
+        onClose={() => setBookingOpen(false)}
+        initialRoom={selectedRoom}
+        spaceName={selectedRoom?.name}
       />
     </div>
   );

@@ -1,28 +1,26 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Building2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 export const NotFoundPage: React.FC = () => {
   return (
-    <div className="max-w-2xl mx-auto px-4 py-32 text-center space-y-6">
-      <div className="w-16 h-16 rounded-2xl bg-amber-500/10 text-[#C5A880] mx-auto flex items-center justify-center">
-        <Building2 className="w-8 h-8" />
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-28 text-center space-y-5 hw-page-enter">
+      <div className="font-display text-7xl sm:text-8xl font-semibold text-[#008C4A] dark:text-[#34D399]">
+        404
       </div>
-      <h1 className="text-4xl font-extrabold font-display text-slate-900 dark:text-white">
-        404 — Page Not Found
+      <h1 className="font-display text-3xl font-semibold text-[#091E15] dark:text-white">
+        Page not found
       </h1>
-      <p className="text-slate-600 dark:text-slate-400 text-sm max-w-md mx-auto">
-        The requested architectural space or page does not exist. Please return to the homepage or explore our journal.
+      <p className="text-sm text-[#6B8579] max-w-md mx-auto">
+        The workspace page you are looking for moved or does not exist.
       </p>
-      <div>
-        <Link
-          to="/"
-          className="inline-flex items-center space-x-2 px-6 py-3 rounded-2xl bg-[#141A29] dark:bg-[#C5A880] text-white dark:text-[#090D16] font-semibold text-sm shadow-md"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Return Home</span>
-        </Link>
-      </div>
+      <Link
+        to="/"
+        className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#0A261B] hover:bg-[#008C4A] text-white text-xs font-semibold transition-colors"
+      >
+        <span>Return Home</span>
+        <ArrowRight className="w-3.5 h-3.5" />
+      </Link>
     </div>
   );
 };

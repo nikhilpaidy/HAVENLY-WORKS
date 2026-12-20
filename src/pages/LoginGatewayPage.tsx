@@ -1,89 +1,79 @@
 import React from 'react';
-import { ShieldCheck, Building2, Users, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, Building, Briefcase, Shield } from 'lucide-react';
+import { PageHero } from '../components/PageHero';
+import { Reveal } from '../components/Reveal';
 
 export const LoginGatewayPage: React.FC = () => {
   const portalUrl = import.meta.env.VITE_PORTAL_URL || 'http://localhost:5174';
 
   const portals = [
     {
-      role: 'Super Admin',
-      badge: 'Platform Owner',
-      desc: 'Global infrastructure, coworking business provisioning, platform revenue KPIs, and blog content CMS.',
-      link: `${portalUrl}/super-admin/login`,
-      icon: ShieldCheck,
-      color: 'from-amber-500/20 to-amber-600/5'
+      title: 'Super Admin',
+      desc: 'Platform governance, operator payouts (10% / 90%), global workspace types, telemetry, and CMS.',
+      href: `${portalUrl}/super-admin/login`,
+      icon: Shield,
+      highlight: false
     },
     {
-      role: 'Coworking Admin',
-      badge: 'Space Operator',
-      desc: 'Physical locations, meeting rooms, company accounts, monthly allowances, room scheduling, and manual billing.',
-      link: `${portalUrl}/admin/login`,
-      icon: Building2,
-      color: 'from-blue-500/20 to-indigo-600/5'
+      title: 'Coworking Admin',
+      desc: 'Manage hubs, meeting rooms, client companies, reservations, helpdesk, and billing ledgers.',
+      href: `${portalUrl}/admin/login`,
+      icon: Building,
+      highlight: true
     },
     {
-      role: 'Client Company',
-      badge: 'Tenant Enterprise',
-      desc: 'Room discovery, free-hour balance tracking, instant bookings, overage estimates, and invoice history.',
-      link: `${portalUrl}/client/login`,
-      icon: Users,
-      color: 'from-emerald-500/20 to-teal-600/5'
+      title: 'Client Company',
+      desc: 'Discover rooms, reserve IST slots, track free-hour quota balances, and view invoices.',
+      href: `${portalUrl}/client/login`,
+      icon: Briefcase,
+      highlight: false
     }
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 space-y-14">
-      <div className="text-center max-w-3xl mx-auto space-y-4">
-        <span className="text-xs uppercase tracking-wider font-semibold text-[#B6925A] dark:text-[#C5A880]">
-          Secure Authentication Gateway
-        </span>
-        <h1 className="text-4xl sm:text-5xl font-extrabold font-display text-slate-900 dark:text-white">
-          Choose Your Portal Experience
-        </h1>
-        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300">
-          HavenlyWork provides dedicated, role-optimized portals backed by strict server-side role and tenant authorization.
-        </p>
-      </div>
+    <div className="pb-16">
+      <PageHero
+        titleTop="Portal"
+        titleBottom="Access"
+        eyebrow="Dedicated Role Gateways"
+        imageUrl="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1600&q=80"
+        imageAlt="HavenlyWork portal workspace"
+        subtitle="Select your dedicated workspace portal below to sign in securely."
+      />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 md:grid-cols-3 gap-6">
         {portals.map((p, idx) => {
           const Icon = p.icon;
           return (
-            <a
-              key={idx}
-              href={p.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="glass-panel p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 hover:border-[#C5A880] transition-all flex flex-col justify-between group shadow-sm hover:shadow-xl"
-            >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-[#B6925A] dark:text-[#C5A880] flex items-center justify-center">
-                    <Icon className="w-6 h-6" />
+            <Reveal key={p.title} delay={idx * 80} variant="scale">
+              <a
+                href={p.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`group flex flex-col justify-between min-h-[260px] rounded-[26px] p-8 border hw-card h-full ${
+                  p.highlight
+                    ? 'bg-[#008C4A] border-[#008C4A] text-white'
+                    : 'bg-[#F3F9F6] dark:bg-[#0A1F16] border-[#DCEAE3] dark:border-[#1B4030] text-[#091E15] dark:text-white'
+                }`}
+              >
+                <div className="space-y-4">
+                  <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${p.highlight ? 'bg-white/20 text-white' : 'bg-white dark:bg-[#0E2A1E] text-[#008C4A]'}`}>
+                    <Icon className="w-5 h-5" />
                   </div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                    {p.badge}
-                  </span>
-                </div>
-
-                <div>
-                  <h3 className="text-xl font-bold font-display text-slate-900 dark:text-white group-hover:text-[#B6925A] dark:group-hover:text-[#C5A880] transition-colors">
-                    {p.role}
-                  </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                  <h2 className="font-display text-2xl font-semibold">{p.title}</h2>
+                  <p className={`text-sm leading-relaxed ${p.highlight ? 'text-white/90' : 'text-[#6B8579] dark:text-[#8FA89C]'}`}>
                     {p.desc}
                   </p>
                 </div>
-              </div>
-
-              <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-slate-900 dark:text-white group-hover:text-[#B6925A] dark:group-hover:text-[#C5A880]">
-                <span>Launch Portal</span>
-                <ArrowUpRight className="w-4 h-4 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </div>
-            </a>
+                <div className="mt-6 inline-flex items-center gap-2 text-xs font-semibold">
+                  <span>Open Login</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </div>
+              </a>
+            </Reveal>
           );
         })}
-      </div>
+      </section>
     </div>
   );
 };

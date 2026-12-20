@@ -1,75 +1,83 @@
 import React from 'react';
-import { CheckCircle2, ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
+import { PageHero } from '../components/PageHero';
+import { Reveal } from '../components/Reveal';
+
+const BENEFITS = [
+  'Manage multiple hubs, opening hours, and UPI QR settlement details in one console.',
+  'Create custom workspace types visible exclusively to your organization.',
+  'Drill down Master Reservations: Hub → Client Company / Walk-in → Individual bookings.',
+  'Schedule maintenance downtime blocks to prevent bookings during upkeep.',
+  'Handle tenant helpdesk tickets and approve or reject emergency slot overrides.',
+  'Track gross volume, 10% platform fee, 90% net earnings, and payout health in ₹ INR.'
+];
 
 export const ForOwnersPage: React.FC = () => {
   const portalUrl = import.meta.env.VITE_PORTAL_URL || 'http://localhost:5174';
 
-  const benefits = [
-    {
-      title: 'Eliminate Room Conflict Disputes',
-      desc: 'No more double bookings or awkward customer interruptions. The atomic database locks guarantee physical room reservations are always exclusive.'
-    },
-    {
-      title: 'Automated Allowance Enforcement',
-      desc: 'Free hours are deducted automatically. Over-quota hours immediately calculate at company-specific contract rates without manual spreadsheet audits.'
-    },
-    {
-      title: 'Multi-Location Hub Governance',
-      desc: 'Manage several physical coworking branches across cities. Define business hours, weekend schedules, and holiday blackouts per location.'
-    },
-    {
-      title: 'Direct Internal Accounting',
-      desc: 'Issue comprehensive monthly statements. Record manual wire transfers, checks, or cash with strict audit logs and verification states.'
-    }
-  ];
-
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-20">
-      <div className="text-center max-w-3xl mx-auto space-y-4">
-        <span className="text-xs uppercase tracking-wider font-semibold text-[#B6925A] dark:text-[#C5A880]">
-          Operator Command Center
-        </span>
-        <h1 className="text-4xl sm:text-5xl font-extrabold font-display text-slate-900 dark:text-white">
-          Built for Coworking Operators & Space Owners
-        </h1>
-        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300">
-          Transform meeting rooms from a source of operational headaches into a high-margin, automated revenue stream.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {benefits.map((b, i) => (
-          <div key={i} className="glass-panel p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 space-y-3">
-            <div className="flex items-center space-x-2 text-[#B6925A] dark:text-[#C5A880] font-semibold text-lg font-display">
-              <CheckCircle2 className="w-5 h-5 shrink-0" />
-              <span>{b.title}</span>
-            </div>
-            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed pl-7">
-              {b.desc}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      <div className="rounded-3xl glass-panel p-10 border border-slate-200/80 dark:border-slate-800/80 text-center space-y-6">
-        <h2 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 dark:text-white">
-          Ready to Streamline Your Facilities?
-        </h2>
-        <p className="text-slate-600 dark:text-slate-400 max-w-xl mx-auto text-sm">
-          Access the dedicated Coworking Admin portal to calibrate rooms, onboard tenant companies, and monitor real-time utilization.
-        </p>
-        <div className="pt-2">
+    <div className="pb-16">
+      <PageHero
+        titleTop="For Space"
+        titleBottom="Operators"
+        eyebrow="Multi-Hub Operations"
+        imageUrl="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80"
+        imageAlt="Modern commercial office hub"
+        subtitle="Automate meeting room reservations, corporate tenant allowances, facilities ticketing, and monthly rupee invoicing across every coworking location."
+        rightSlot={
           <a
             href={`${portalUrl}/admin/login`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center space-x-2 px-8 py-3.5 rounded-2xl bg-[#141A29] dark:bg-[#C5A880] text-white dark:text-[#090D16] font-semibold text-base shadow-xl hover:opacity-95 transition-all"
+            className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#0A261B] hover:bg-[#008C4A] dark:bg-[#00A859] text-white dark:text-[#06140E] text-xs font-semibold transition-colors"
           >
-            <span>Open Admin Portal</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>Operator Login</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </a>
-        </div>
-      </div>
+        }
+      />
+
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <Reveal className="lg:col-span-7 rounded-[28px] bg-[#F3F9F6] dark:bg-[#0A1F16] border border-[#DCEAE3] dark:border-[#1B4030] p-8 sm:p-10">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#091E15] dark:text-white mb-6">
+            Built for daily hub control
+          </h2>
+          <ul className="space-y-4">
+            {BENEFITS.map((item) => (
+              <li key={item} className="flex items-start gap-3 text-sm text-[#3E594D] dark:text-[#BDD4C8]">
+                <span className="w-6 h-6 rounded-full bg-[#008C4A] text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <Check className="w-3.5 h-3.5" />
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+
+        <Reveal delay={100} className="lg:col-span-5 rounded-[28px] bg-[#008C4A] text-white p-8 sm:p-10 flex flex-col justify-between">
+          <div className="space-y-4">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/80">
+              Revenue Split Model
+            </span>
+            <h3 className="font-display text-3xl font-semibold leading-tight">
+              Simple 90% / 10% Operator Payouts
+            </h3>
+            <p className="text-sm text-white/85 leading-relaxed">
+              Every booking clearly separates gross rupee volume, the 10% HavenlyWork platform fee, and your 90% net partner earnings.
+            </p>
+          </div>
+          <div className="mt-8 grid grid-cols-2 gap-4">
+            <div className="rounded-2xl bg-white/15 p-4">
+              <div className="font-display text-3xl font-bold">90%</div>
+              <div className="text-xs text-white/80 mt-1">Operator Share</div>
+            </div>
+            <div className="rounded-2xl bg-white/15 p-4">
+              <div className="font-display text-3xl font-bold">10%</div>
+              <div className="text-xs text-white/80 mt-1">Platform Fee</div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
     </div>
   );
 };

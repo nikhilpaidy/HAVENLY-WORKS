@@ -1,4 +1,3 @@
-/** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   darkMode: 'class',
@@ -7,63 +6,88 @@ export default {
       colors: {
         brand: {
           50: '#ECFDF5',
-          100: '#D1FAE5',
-          200: '#A7F3D0',
+          100: '#D6F5E5',
+          200: '#AEEBC9',
           300: '#6EE7B7',
           400: '#34D399',
           500: '#00A859',
-          600: '#059669',
-          700: '#047857',
-          800: '#065F46',
+          600: '#008C4A',
+          700: '#0E6E46',
+          800: '#0C4F33',
           900: '#0A3826',
-          950: '#042216'
+          950: '#061F15'
         },
         gold: {
           50: '#ECFDF5',
-          100: '#D1FAE5',
-          200: '#A7F3D0',
+          100: '#D6F5E5',
+          200: '#AEEBC9',
           300: '#6EE7B7',
           400: '#34D399',
           500: '#00A859',
-          600: '#059669',
-          700: '#047857',
-          800: '#065F46',
-          900: '#0A3826',
-          champagne: '#A7F3D0',
-          metallic: '#34D399'
+          600: '#008C4A',
+          700: '#0E6E46',
+          800: '#0C4F33',
+          900: '#0A3826'
+        },
+        forest: {
+          canvas: '#FFFFFF',
+          soft: '#F3F9F6',
+          mint: '#E8F4EE',
+          line: '#DCEAE3',
+          muted: '#6B8579',
+          body: '#3E594D',
+          ink: '#091E15',
+          deep: '#0A261B',
+          darkBg: '#06140E',
+          darkSurface: '#0A1F16',
+          darkCard: '#0E2A1E',
+          darkLine: '#1B4030'
         },
         obsidian: {
-          50: '#F8FAFC',
-          100: '#F1F5F9',
-          200: '#E2E8F0',
-          300: '#CBD5E1',
-          400: '#94A3B8',
-          500: '#64748B',
-          600: '#475569',
-          700: '#334155',
-          800: '#1E293B',
-          850: '#111827',
-          900: '#0B1120',
-          950: '#050814'
+          50: '#F3F9F6',
+          100: '#E8F4EE',
+          200: '#DCEAE3',
+          300: '#BDD4C8',
+          400: '#8FA89C',
+          500: '#6B8579',
+          600: '#3E594D',
+          700: '#1B4030',
+          800: '#0E2A1E',
+          850: '#0A1F16',
+          900: '#0A261B',
+          950: '#06140E'
         }
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
       },
+      transitionTimingFunction: {
+        editorial: 'cubic-bezier(0.22, 1, 0.36, 1)'
+      },
       animation: {
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'float-slow': 'float 6s ease-in-out infinite',
-        'glow-pulse': 'glow 3s ease-in-out infinite'
+        'spin-slow': 'spin 22s linear infinite',
+        'marquee-slow': 'hwMarquee 32s linear infinite',
+        'ken-burns': 'hwKenBurns 12s ease-out forwards',
+        'float-gentle': 'hwFloat 5s ease-in-out infinite',
+        'page-enter': 'hwPageEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards'
       },
       keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-10px)' }
+        hwMarquee: {
+          '0%': { transform: 'translateX(0%)' },
+          '100%': { transform: 'translateX(-50%)' }
         },
-        glow: {
-          '0%, 100%': { opacity: '0.4' },
-          '50%': { opacity: '0.8' }
+        hwKenBurns: {
+          '0%': { transform: 'scale(1.0)' },
+          '100%': { transform: 'scale(1.07)' }
+        },
+        hwFloat: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-6px)' }
+        },
+        hwPageEnter: {
+          '0%': { opacity: '0', transform: 'translateY(14px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' }
         }
       }
     }

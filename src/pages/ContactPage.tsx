@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
-import { Mail, Phone, MapPin, CheckCircle2, Send } from 'lucide-react';
+import { CheckCircle2, Mail, MapPin, Phone } from 'lucide-react';
+import { PageHero } from '../components/PageHero';
+import { Reveal } from '../components/Reveal';
 
 export const ContactPage: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    organization: '',
-    locationsCount: '1',
-    message: ''
-  });
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [message, setMessage] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -17,155 +16,106 @@ export const ContactPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-16">
-      <div className="text-center max-w-3xl mx-auto space-y-4">
-        <span className="text-xs uppercase tracking-wider font-semibold text-[#B6925A] dark:text-[#C5A880]">
-          Connect with Us
-        </span>
-        <h1 className="text-4xl sm:text-5xl font-extrabold font-display text-slate-900 dark:text-white">
-          Initiate an Operator Dialogue
-        </h1>
-        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300">
-          Our architectural software team is available for platform walkthroughs, portfolio scoping, and bespoke onboarding consultations.
-        </p>
-      </div>
+    <div className="pb-16">
+      <PageHero
+        titleTop="Contact"
+        titleBottom="Our Team"
+        eyebrow="Schedule a Private Walkthrough"
+        imageUrl="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1600&q=80"
+        imageAlt="HavenlyWork hospitality desk"
+        subtitle="Reach out to tour our coworking hubs in Hyderabad, onboard your company team, or partner as a workspace operator."
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-        {/* Contact Info */}
-        <div className="lg:col-span-5 space-y-8">
-          <div className="glass-panel p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 space-y-6">
-            <h3 className="text-xl font-bold font-display text-slate-900 dark:text-white">
-              Global Headquarters
-            </h3>
-
-            <div className="space-y-4 text-sm text-slate-600 dark:text-slate-300">
-              <div className="flex items-start space-x-3">
-                <MapPin className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                <span>Plot 12, Hitech City Main Road, Cyber Towers Junction, Madhapur, Hyderabad, Telangana 500081</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Mail className="w-5 h-5 text-emerald-500 shrink-0" />
-                <span>support@havenlywork.com</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Phone className="w-5 h-5 text-emerald-500 shrink-0" />
-                <span>+91 98450 12345</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="glass-panel p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 space-y-3">
-            <h4 className="text-base font-bold font-display text-slate-900 dark:text-white">
-              Enterprise Deployment Guarantee
-            </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Every deployment includes dedicated database index verification, transaction isolation checks, and personalized employee allowance training.
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <Reveal className="lg:col-span-5 rounded-[28px] bg-[#0A261B] text-white p-8 sm:p-10 flex flex-col justify-between space-y-8">
+          <div className="space-y-4">
+            <h2 className="font-display text-3xl font-semibold leading-tight">
+              Speak with HavenlyWork
+            </h2>
+            <p className="text-sm text-white/80 leading-relaxed">
+              Our team responds Monday through Saturday, 9:00 AM to 7:00 PM IST.
             </p>
           </div>
-        </div>
+          <div className="space-y-4 text-sm">
+            <div className="flex items-center gap-3">
+              <Phone className="w-4 h-4 text-[#6EE7B7]" />
+              <span>+91 98450 12345</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <Mail className="w-4 h-4 text-[#6EE7B7]" />
+              <span>hello@havenlyworks.paidybrothers.com</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <MapPin className="w-4 h-4 text-[#6EE7B7]" />
+              <span>Plot 12, Hitec City Road, Madhapur, Hyderabad</span>
+            </div>
+          </div>
+        </Reveal>
 
-        {/* Contact Form */}
-        <div className="lg:col-span-7">
-          <div className="glass-panel p-8 sm:p-10 rounded-3xl border border-slate-200/80 dark:border-slate-800/80">
-            {submitted ? (
-              <div className="text-center py-12 space-y-4">
-                <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-500 mx-auto flex items-center justify-center">
-                  <CheckCircle2 className="w-8 h-8" />
-                </div>
-                <h3 className="text-2xl font-bold font-display text-slate-900 dark:text-white">
-                  Consultation Request Received
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-                  Thank you for reaching out. An architectural workspace specialist will review your requirements and respond within 4 business hours.
-                </p>
+        <Reveal delay={100} className="lg:col-span-7 rounded-[28px] bg-[#F3F9F6] dark:bg-[#0A1F16] border border-[#DCEAE3] dark:border-[#1B4030] p-8 sm:p-10">
+          {submitted ? (
+            <div className="py-14 text-center space-y-4">
+              <div className="w-14 h-14 rounded-full bg-[#ECFDF5] dark:bg-[#0E2A1E] text-[#00A859] flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-7 h-7" />
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-[#C5A880]"
-                      placeholder="e.g. Julian Mercer"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                      Corporate Email *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-[#C5A880]"
-                      placeholder="e.g. julian@workspace.com"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                      Company / Organization Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.organization}
-                      onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-[#C5A880]"
-                      placeholder="e.g. Prime Executive Hubs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                      Number of Locations
-                    </label>
-                    <select
-                      value={formData.locationsCount}
-                      onChange={(e) => setFormData({ ...formData, locationsCount: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-[#C5A880]"
-                    >
-                      <option value="1">1 Location (Single Hub)</option>
-                      <option value="2-4">2 - 4 Locations</option>
-                      <option value="5+">5+ Commercial Campuses</option>
-                    </select>
-                  </div>
-                </div>
-
+              <h3 className="font-display text-2xl font-semibold text-[#091E15] dark:text-white">
+                Message Received
+              </h3>
+              <p className="text-sm text-[#6B8579] max-w-sm mx-auto">
+                Thank you, {name}. Our hospitality coordinator will contact you shortly.
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                    Operational Requirements *
-                  </label>
-                  <textarea
-                    rows={4}
+                  <label className="block font-semibold text-[#3E594D] dark:text-[#BDD4C8] mb-1.5">Full Name *</label>
+                  <input
                     required
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-[#C5A880]"
-                    placeholder="Tell us about your meeting room count, tenant allowance policies, and preferred rollout timeline..."
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-white dark:bg-[#0E2A1E] border border-[#DCEAE3] dark:border-[#1B4030] text-[#091E15] dark:text-white focus:outline-none focus:border-[#00A859]"
                   />
                 </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-3.5 px-6 rounded-2xl bg-[#141A29] dark:bg-[#C5A880] text-white dark:text-[#090D16] font-semibold text-sm shadow-xl hover:opacity-95 transition-all flex items-center justify-center space-x-2"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Submit Consultation Request</span>
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-      </div>
+                <div>
+                  <label className="block font-semibold text-[#3E594D] dark:text-[#BDD4C8] mb-1.5">Email Address *</label>
+                  <input
+                    required
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-white dark:bg-[#0E2A1E] border border-[#DCEAE3] dark:border-[#1B4030] text-[#091E15] dark:text-white focus:outline-none focus:border-[#00A859]"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-semibold text-[#3E594D] dark:text-[#BDD4C8] mb-1.5">Phone Number</label>
+                <input
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-white dark:bg-[#0E2A1E] border border-[#DCEAE3] dark:border-[#1B4030] text-[#091E15] dark:text-white focus:outline-none focus:border-[#00A859]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-[#3E594D] dark:text-[#BDD4C8] mb-1.5">Message *</label>
+                <textarea
+                  required
+                  rows={4}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-white dark:bg-[#0E2A1E] border border-[#DCEAE3] dark:border-[#1B4030] text-[#091E15] dark:text-white focus:outline-none focus:border-[#00A859]"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-7 py-3 rounded-full bg-[#0A261B] hover:bg-[#008C4A] dark:bg-[#00A859] text-white dark:text-[#06140E] font-semibold transition-colors"
+              >
+                Send Message
+              </button>
+            </form>
+          )}
+        </Reveal>
+      </section>
     </div>
   );
 };

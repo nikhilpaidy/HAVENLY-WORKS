@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext.js';
 import { Navbar } from './components/Navbar.js';
 import { Footer } from './components/Footer.js';
@@ -20,11 +20,20 @@ import { TermsPage } from './pages/TermsPage.js';
 import { LoginGatewayPage } from './pages/LoginGatewayPage.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
 
+const ScrollToTop: React.FC = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [pathname]);
+  return null;
+};
+
 export const App: React.FC = () => {
   return (
     <ThemeProvider>
       <BrowserRouter>
-        <div className="min-h-screen flex flex-col bg-[#FAF7F2] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 transition-colors duration-200">
+        <ScrollToTop />
+        <div className="min-h-screen flex flex-col bg-white dark:bg-[#06140E] text-[#091E15] dark:text-[#ECFDF5] transition-colors duration-300">
           <Navbar />
           <main className="flex-1">
             <Routes>

@@ -1,17 +1,17 @@
 import React from 'react';
-import { Sun, Moon } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext.js';
+import { Moon, Sun } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 export const ThemeToggle: React.FC = () => {
-  const { theme, toggleTheme } = useTheme();
+  const { isDark, toggleTheme } = useTheme();
 
   return (
     <button
       onClick={toggleTheme}
       aria-label="Toggle theme"
-      className="p-2 rounded-xl transition-all duration-200 border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+      className="w-9 h-9 rounded-full flex items-center justify-center border border-[#DCEAE3] dark:border-[#1B4030] bg-white dark:bg-[#0E2A1E] text-[#0A3826] dark:text-[#6EE7B7] hover:bg-[#ECFDF5] dark:hover:bg-[#133827] transition-all duration-300"
     >
-      {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
+      {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
     </button>
   );
 };
