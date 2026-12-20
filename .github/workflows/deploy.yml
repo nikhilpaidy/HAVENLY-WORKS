@@ -1,0 +1,82 @@
+name: Deploy HavenlyWorks Website to VPS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-website-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    name: Secret Scanning
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy-production:
+    name: Deploy Website to Production
+    runs-on: ubuntu-latest
+    needs: [secret-scan]
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Setup SSH Agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Add VPS to known hosts
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Build and Deploy Website to VPS
+        run: |
+          ssh root@${{ secrets.VPS_HOST }} 'bash -s' <<'ENDSSH'
+          set -euo pipefail
+
+          APP_DIR="/var/www/havenlyworks/website"
+          BRANCH="main"
+
+          echo "[HAVENLY-WORKS WEBSITE] Production deploy started"
+
+          if [ ! -d "$APP_DIR/.git" ]; then
+            mkdir -p /var/www/havenlyworks
+            git clone git@github.com:nikhilpaidy/HAVENLY-WORKS.git "$APP_DIR"
+          fi
+
+          cd "$APP_DIR"
+          git fetch origin "$BRANCH" --prune
+          git checkout "$BRANCH"
+          git reset --hard "origin/$BRANCH"
+
+          if [ -f .env ]; then
+            set -a
+            source .env
+            set +a
+          fi
+
+          export VITE_API_BASE_URL="${VITE_API_BASE_URL:-https://api-havenlyworks.paidybrothers.com/api/v1}"
+          export VITE_PORTAL_URL="${VITE_PORTAL_URL:-https://portal-havenlyworks.paidybrothers.com}"
+
+          npm ci --no-fund --no-audit || npm install --no-fund --no-audit
+          npm run build
+
+          systemctl reload nginx
+          echo "[HAVENLY-WORKS WEBSITE] Production deploy completed!"
+          ENDSSH
