@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:6050/api/v1';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:6004/api/v1';
 
 export function getMediaUrl(url?: string): string {
   if (!url) return '';
@@ -12,13 +12,47 @@ export function formatINR(amount: number | undefined | null): string {
   return `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 }
 
+export interface BlogSectionItem {
+  heading: string;
+  body: string;
+  images?: string[];
+  videoUrl?: string;
+}
+
+export interface BlogCategoryItem {
+  _id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  isActive: boolean;
+}
+
+export interface BlogCommentItem {
+  _id: string;
+  blogId?: string | { _id: string; title?: string; slug?: string };
+  authorName: string;
+  authorEmail?: string;
+  message: string;
+  status?: string;
+  createdAt: string;
+}
+
+export interface BlogNavLink {
+  title: string;
+  slug: string;
+}
+
 export interface BlogPostItem {
   _id: string;
   title: string;
   slug: string;
+  categoryId?: string | null;
+  category?: string;
   excerpt: string;
   content: string;
+  sections?: BlogSectionItem[];
   coverImageUrl?: string;
+  galleryImages?: string[];
   author: {
     name: string;
     role: string;
@@ -26,9 +60,14 @@ export interface BlogPostItem {
   };
   categories: string[];
   tags: string[];
+  keywords?: string[];
   status: string;
   readTimeMinutes: number;
   publishedAt: string;
+  views?: number;
+  comments?: BlogCommentItem[];
+  previous?: BlogNavLink | null;
+  next?: BlogNavLink | null;
   createdAt: string;
 }
 
@@ -132,7 +171,7 @@ export async function getPublishedBlogs(params?: {
 }): Promise<BlogPostItem[]> {
   try {
     const query = new URLSearchParams();
-    if (params?.category) query.append('category', params.category);
+    if (params?.category && params.category !== 'ALL') query.append('category', params.category);
     if (params?.search) query.append('search', params.search);
     const res = await fetch(`${API_BASE_URL}/blogs?${query.toString()}`);
     if (!res.ok) throw new Error('Failed to fetch blogs');
@@ -143,15 +182,42 @@ export async function getPublishedBlogs(params?: {
   }
 }
 
+export async function getBlogCategories(): Promise<BlogCategoryItem[]> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/blogs/categories`);
+    if (!res.ok) return [];
+    const json = await res.json();
+    return json.data || [];
+  } catch {
+    return [];
+  }
+}
+
 export async function getBlogBySlug(slug: string): Promise<BlogPostItem | null> {
   try {
-    const res = await fetch(`${API_BASE_URL}/blogs/slug/${slug}`);
+    const res = await fetch(`${API_BASE_URL}/blogs/slug/${encodeURIComponent(slug)}`);
     if (!res.ok) return null;
     const json = await res.json();
     return json.data || null;
   } catch {
     return null;
   }
+}
+
+export async function submitBlogComment(
+  blogId: string,
+  payload: { authorName: string; authorEmail: string; message: string }
+): Promise<BlogCommentItem> {
+  const res = await fetch(`${API_BASE_URL}/blogs/${encodeURIComponent(blogId)}/comments`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(json?.message || 'Could not post comment.');
+  }
+  return json.data;
 }
 
 export async function getPublicLocations(): Promise<PublicLocation[]> {
