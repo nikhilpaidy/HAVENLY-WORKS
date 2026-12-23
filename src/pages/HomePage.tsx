@@ -174,7 +174,7 @@ export const HomePage: React.FC = () => {
       headlineTop: 'Work Better,',
       headlineBottom: 'Together',
       description: 'An inspiring coworking network built for startups, enterprises, and agile teams to achieve greatness.',
-      imageUrl: rooms[0]?.photos?.[0] ? getMediaUrl(rooms[0].photos[0]) : DEFAULT_HERO_IMAGES[0],
+      imageUrl: DEFAULT_HERO_IMAGES[0],
       ctaLabel: 'Book Now',
       room: rooms[0]
     },
@@ -183,7 +183,7 @@ export const HomePage: React.FC = () => {
       headlineTop: 'Meet Smarter,',
       headlineBottom: 'Zero Overlap',
       description: 'Atomic slot locks, corporate free-hour quotas, and live IST availability across every hub.',
-      imageUrl: rooms[1]?.photos?.[0] ? getMediaUrl(rooms[1].photos[0]) : DEFAULT_HERO_IMAGES[1],
+      imageUrl: DEFAULT_HERO_IMAGES[1],
       ctaLabel: 'Book a Room',
       room: rooms[1]
     },
@@ -192,7 +192,7 @@ export const HomePage: React.FC = () => {
       headlineTop: 'Scale Faster,',
       headlineBottom: 'Every Hub',
       description: 'Seamless operator control, transparent ₹ INR billing, and modern workspaces across Hyderabad.',
-      imageUrl: rooms[2]?.photos?.[0] ? getMediaUrl(rooms[2].photos[0]) : DEFAULT_HERO_IMAGES[2],
+      imageUrl: DEFAULT_HERO_IMAGES[2],
       ctaLabel: 'Reserve Today',
       room: rooms[2]
     }
@@ -223,8 +223,8 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="bg-white dark:bg-[#06140E] transition-colors duration-300">
-      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-8">
-        <div className="relative rounded-[28px] overflow-hidden min-h-[500px] sm:min-h-[580px] lg:min-h-[620px] bg-[#0A3826]">
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-6">
+        <div className="relative rounded-[28px] overflow-hidden h-[calc(100svh-112px)] min-h-[460px] max-h-[600px] bg-[#0A3826]">
           {slides.map((slide, idx) => (
             <img
               key={slide.id}
@@ -269,7 +269,7 @@ export const HomePage: React.FC = () => {
             ))}
           </div>
 
-          <div className="relative z-10 h-full min-h-[500px] sm:min-h-[580px] lg:min-h-[620px] flex flex-col justify-end p-6 sm:p-10 lg:p-12">
+          <div className="relative z-10 h-full flex flex-col justify-end p-6 sm:p-10 lg:p-12">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 lg:pr-[340px]">
               <div className="space-y-6 max-w-2xl">
                 <h1
@@ -325,9 +325,11 @@ export const HomePage: React.FC = () => {
               <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </div>
             <p className="text-[11px] leading-relaxed text-[#3E594D] dark:text-[#BDD4C8] mb-3 pr-8">
-              {featuredHub
-                ? `${featuredHub.totalWorkspaces || 0} spaces live from ${formatINR(featuredHub.minHourlyRate || 150)}/hr.`
-                : 'Explore verified hubs and meeting suites across Hyderabad.'}
+              {featuredHub && (featuredHub.totalWorkspaces || 0) > 0
+                ? featuredHub.minHourlyRate && featuredHub.minHourlyRate > 0
+                  ? `${featuredHub.totalWorkspaces} spaces live from ${formatINR(featuredHub.minHourlyRate)}/hr.`
+                  : `${featuredHub.totalWorkspaces} spaces available now.`
+                : 'Explore verified hubs and meeting suites across cities.'}
             </p>
             <div className="relative rounded-2xl overflow-hidden h-[112px] bg-[#E8F4EE] dark:bg-[#0E2A1E]">
               <img
