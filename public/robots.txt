@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://havenlyworks.paidybrothers.com/sitemap.xml
