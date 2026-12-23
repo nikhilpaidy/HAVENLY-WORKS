@@ -1,21 +1,36 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Search } from 'lucide-react';
-import { BlogPostItem, getMediaUrl, getPublishedBlogs } from '../services/api';
+import {
+  BlogCategoryItem,
+  BlogPostItem,
+  getBlogCategories,
+  getMediaUrl,
+  getPublishedBlogs
+} from '../services/api';
 import { PageHero } from '../components/PageHero';
 import { Reveal } from '../components/Reveal';
 
 export const BlogListPage: React.FC = () => {
   const [blogs, setBlogs] = useState<BlogPostItem[]>([]);
+  const [categories, setCategories] = useState<BlogCategoryItem[]>([]);
+  const [activeCategory, setActiveCategory] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
   useEffect(() => {
+    getBlogCategories().then(setCategories);
+  }, []);
+
+  useEffect(() => {
     setLoading(true);
-    getPublishedBlogs({ search: search.trim() || undefined })
+    getPublishedBlogs({
+      category: activeCategory !== 'ALL' ? activeCategory : undefined,
+      search: search.trim() || undefined
+    })
       .then(setBlogs)
       .finally(() => setLoading(false));
-  }, [search]);
+  }, [activeCategory, search]);
 
   return (
     <div className="pb-16">
@@ -28,8 +43,8 @@ export const BlogListPage: React.FC = () => {
         subtitle="Research, architecture stories, and practical guides on hybrid work, workspace design, and modern coworking operations."
       />
 
-      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-        <div className="relative max-w-md">
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="relative max-w-md w-full">
           <Search className="w-4 h-4 text-[#6B8579] absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -39,6 +54,36 @@ export const BlogListPage: React.FC = () => {
             className="w-full pl-11 pr-4 py-2.5 rounded-full bg-[#F3F9F6] dark:bg-[#0A1F16] border border-[#DCEAE3] dark:border-[#1B4030] text-sm text-[#091E15] dark:text-white placeholder:text-[#6B8579] focus:outline-none focus:border-[#00A859]"
           />
         </div>
+
+        {categories.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveCategory('ALL')}
+              className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors border ${
+                activeCategory === 'ALL'
+                  ? 'bg-[#0A261B] text-white border-[#0A261B] dark:bg-[#00A859] dark:border-[#00A859]'
+                  : 'bg-[#F3F9F6] dark:bg-[#0A1F16] text-[#3E594D] dark:text-[#A7C4B6] border-[#DCEAE3] dark:border-[#1B4030] hover:border-[#00A859]'
+              }`}
+            >
+              All Topics
+            </button>
+            {categories.map((cat) => (
+              <button
+                key={cat._id}
+                type="button"
+                onClick={() => setActiveCategory(cat.name)}
+                className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors border ${
+                  activeCategory === cat.name
+                    ? 'bg-[#0A261B] text-white border-[#0A261B] dark:bg-[#00A859] dark:border-[#00A859]'
+                    : 'bg-[#F3F9F6] dark:bg-[#0A1F16] text-[#3E594D] dark:text-[#A7C4B6] border-[#DCEAE3] dark:border-[#1B4030] hover:border-[#00A859]'
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -71,8 +116,13 @@ export const BlogListPage: React.FC = () => {
                     )}
                   </div>
                   <div className="p-6 space-y-3">
-                    <div className="text-[11px] font-semibold text-[#008C4A] dark:text-[#34D399]">
-                      {post.readTimeMinutes || 4} min read
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                      <span className="text-[#008C4A] dark:text-[#34D399]">
+                        {post.category || post.categories?.[0] || 'Workspace Insights'}
+                      </span>
+                      <span className="text-[#6B8579] dark:text-[#8FA89C]">
+                        {post.readTimeMinutes || 4} min read
+                      </span>
                     </div>
                     <h3 className="font-display text-xl font-semibold text-[#091E15] dark:text-white group-hover:text-[#008C4A] transition-colors line-clamp-2">
                       {post.title}
